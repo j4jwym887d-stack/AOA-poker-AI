@@ -1,0 +1,122 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AO POKER AI</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101820;color:white;font-family:Arial,sans-serif;padding:16px}
+header{text-align:center;padding:18px;background:#172b35;border-radius:14px}
+h1{color:#42e6a4;margin:0;font-size:27px}
+.sub{color:#a9c5bd;font-size:12px;margin-top:7px}
+.card{background:#1b2b35;padding:16px;border-radius:14px;margin-top:14px}
+h2{font-size:17px;color:#42e6a4;margin:0 0 14px}
+label{display:block;color:#bdcfca;font-size:13px;margin:12px 0 5px}
+input,select{width:100%;padding:12px;border:1px solid #46606a;border-radius:8px;background:#101820;color:white;font-size:16px}
+button{background:#42e6a4;color:#10221c;border:0;padding:14px;border-radius:9px;font-weight:bold;font-size:16px;width:100%;margin-top:16px}
+.result{font-size:18px;line-height:1.8;color:white}
+.small{font-size:12px;color:#9fb5af;line-height:1.6}
+strong{color:#42e6a4}
+</style>
+</head>
+<body>
+<header>
+<h1>♠ AO POKER AI</h1>
+<div class="sub">TEXAS HOLD'EM ANALYSIS SYSTEM</div>
+</header>
+
+<div class="card">
+<h2>⚙️ テーブル設定</h2>
+<label>プレイヤー人数</label>
+<select id="players">
+<option value="4">4人卓</option>
+<option value="5">5人卓</option>
+<option value="6">6人卓</option>
+</select>
+<label>初期スタック</label>
+<input id="stack" type="number" value="30000">
+<label>スモールブラインド</label>
+<input id="sb" type="number" value="100">
+<label>ビッグブラインド</label>
+<input id="bb" type="number" value="200">
+</div>
+
+<div class="card">
+<h2>🃏 ハンド情報</h2>
+<label>自分のポジション</label>
+<select id="position">
+<option>BTN</option><option>SB</option><option>BB</option>
+<option>UTG</option><option>CO</option><option>HJ</option>
+</select>
+<label>自分の手札</label>
+<input id="hand" placeholder="例：As Kh">
+<label>現在のポット</label>
+<input id="pot" type="number" value="600">
+<label>相手のベット額</label>
+<input id="bet" type="number" value="200">
+<label>コールに必要な額</label>
+<input id="call" type="number" value="200">
+<label>アクション</label>
+<select id="action">
+<option>プリフロップ</option>
+<option>フロップ</option>
+<option>ターン</option>
+<option>リバー</option>
+</select>
+<button onclick="analyze()">分析する</button>
+</div>
+
+<div class="card">
+<h2>📊 AO AI 分析結果</h2>
+<div id="result" class="result">ハンド情報を入力して分析してください。</div>
+</div>
+
+<div class="card">
+<h2>🧠 分析について</h2>
+<div class="small">
+現在はポットオッズと必要勝率を計算する初期版です。カード勝率やGTO戦略はまだ実装されていません。実戦用の正確な勝率として扱わず、練習・CPU戦の研究に使用してください。
+</div>
+</div>
+
+<script>
+function analyze(){
+const pot=Number(document.getElementById('pot').value);
+const call=Number(document.getElementById('call').value);
+const bet=Number(document.getElementById('bet').value);
+const sb=Number(document.getElementById('sb').value);
+const bb=Number(document.getElementById('bb').value);
+const stack=Number(document.getElementById('stack').value);
+const players=Number(document.getElementById('players').value);
+const hand=document.getElementById('hand').value.trim();
+const position=document.getElementById('position').value;
+const action=document.getElementById('action').value;
+if([pot,call,bet,sb,bb,stack].some(x=>!Number.isFinite(x)||x<0)||bb===0){
+document.getElementById('result').innerHTML='入力値を確認してください。';
+return;
+}
+const total=pot+call;
+const odds=total>0?call/total*100:0;
+const ratio=call>0?total/call:0;
+let advice=call===0?'チェック可能なら無料で次のカードを見られます。':
+'コールには約'+odds.toFixed(1)+'%の勝率が必要です。';
+document.getElementById('result').innerHTML=
+'<strong>設定</strong><br>'+
+players+'人卓 / '+stack.toLocaleString()+' chips<br>'+
+'ブラインド '+sb+' / '+bb+'<br><br>'+
+'<strong>ハンド</strong><br>'+ (hand||'未入力')+'<br>'+
+'ポジション：'+position+'<br>'+
+'ストリート：'+action+'<br><br>'+
+'<strong>ポットオッズ</strong><br>'+
+'ポット：'+pot.toLocaleString()+'<br>'+
+'相手ベット：'+bet.toLocaleString()+'<br>'+
+'コール額：'+call.toLocaleString()+'<br>'+
+'必要勝率：'+odds.toFixed(1)+'%<br>'+
+'ポット対コール比：'+(call>0?ratio.toFixed(2)+' : 1':'コール不要')+
+'<br><br><strong>AIコメント</strong><br>'+advice+
+'<br><br><span class="small">※必要勝率はポット額がコール前の金額で入力されている前提です。カード勝率や最適戦略の判定ではありません。</span>';
+}
+</script>
+</body>
+</html>
